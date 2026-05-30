@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Site Price Comparator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for checkbox to make them look a bit better */
+        input[type="checkbox"] {
+            accent-color: #3b82f6;
+            width: 1.25rem;
+            height: 1.25rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md border border-gray-100">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-extrabold text-gray-800 mb-2">Price Comparator</h1>
+            <p class="text-gray-500 text-sm">Instantly open search results across multiple stores.</p>
+        </div>
+
+        <div class="space-y-6">
+            <!-- Search Input -->
+            <div>
+                <label for="search-term" class="block text-sm font-medium text-gray-700 mb-1">Product to search:</label>
+                <input type="text" id="search-term" placeholder="e.g. Sony WH-1000XM5" 
+                    class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-shadow"
+                    onkeypress="handleKeyPress(event)">
+            </div>
+
+            <!-- Store Selection -->
+            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                <p class="text-sm font-semibold text-gray-700 mb-3">Select stores to check:</p>
+                
+                <div class="space-y-3">
+                    <label class="flex items-center space-x-3 cursor-pointer">
+                        <input type="checkbox" id="store-amazon" value="amazon" checked>
+                        <span class="text-gray-700 font-medium">Amazon</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer">
+                        <input type="checkbox" id="store-ebay" value="ebay" checked>
+                        <span class="text-gray-700 font-medium">eBay</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer">
+                        <input type="checkbox" id="store-walmart" value="walmart" checked>
+                        <span class="text-gray-700 font-medium">Walmart</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer">
+                        <input type="checkbox" id="store-google" value="google" checked>
+                        <span class="text-gray-700 font-medium">Google Shopping</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer">
+                        <input type="checkbox" id="store-target" value="target">
+                        <span class="text-gray-700 font-medium">Target</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button onclick="searchProducts()" 
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg shadow-md transition-colors duration-200 flex justify-center items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                Compare Prices
+            </button>
+        </div>
+        
+        <!-- Warning message block -->
+        <div id="popup-warning" class="hidden mt-4 p-3 bg-yellow-50 border border-yellow-200 text-yellow-800 text-xs rounded-lg">
+            <strong>Note:</strong> If only one tab opened, your browser blocked the other pop-ups. Please look for the "Pop-up blocked" icon in your address bar and allow pop-ups for this tool.
+        </div>
+    </div>
+
+    <script>
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                searchProducts();
+            }
+        }
+
+        function searchProducts() {
+            const term = document.getElementById('search-term').value.trim();
+            
+            if (!term) {
+                alert("Please enter a product name to search.");
+                return;
+            }
+
+            // Encode the search term so it's safe for URLs (turns spaces into %20, etc.)
+            const encodedTerm = encodeURIComponent(term);
+
+            // Define the search URL patterns for each store
+            const stores = {
+                'amazon': `https://www.amazon.com/s?k=${encodedTerm}`,
+                'ebay': `https://www.ebay.com/sch/i.html?_nkw=${encodedTerm}`,
+                'walmart': `https://www.walmart.com/search?q=${encodedTerm}`,
+                'google': `https://www.google.com/search?tbm=shop&q=${encodedTerm}`,
+                'target': `https://www.target.com/s?searchTerm=${encodedTerm}`
+            };
+
+            let openedCount = 0;
+
+            // Loop through our list and check if the corresponding checkbox is checked
+            for (const [store, url] of Object.entries(stores)) {
+                const checkbox = document.getElementById(`store-${store}`);
+                
+                if (checkbox && checkbox.checked) {
+                    // Open the URL in a new tab
+                    window.open(url, '_blank');
+                    openedCount++;
+                }
+            }
+
+            // Show a warning if multiple tabs were requested. 
+            // Browsers aggressively block multiple window.open() calls.
+            if (openedCount > 1) {
+                document.getElementById('popup-warning').classList.remove('hidden');
+            } else {
+                document.getElementById('popup-warning').classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
